@@ -479,12 +479,48 @@ pygame.quit()
 
 ## 8. Lista de dicionários (desenhar vários objetos)
 
-Quando a prova entrega **vários objetos** (quadrados, bolas...), eles vêm como **lista de dicionários**: cada dicionário é um objeto, e as chaves guardam os dados dele.
+Quando a prova entrega **vários objetos** (quadrados, bolas...), eles vêm como **lista de dicionários**: uma **lista** `[ ]` em que cada item é um **dicionário** `{ }`, e cada dicionário é **um objeto**.
 
-- Pegar um valor: `objeto["chave"]`. Percorrer todos: `for objeto in lista:` (**dentro** do `while`, depois do `fill`).
-- Gerar/criar a lista **uma vez, antes do loop**. Se ficar dentro do `while`, os objetos mudam a cada quadro.
-- Número vira texto com `str(...)`. Escolher itens sem repetir: `random.sample(lista, 3)`. Somar um campo: `sum(o["valor"] for o in lista)`.
-- Desenho e clique usam **os mesmos números** do dicionário: `pygame.Rect(o["x"], o["y"], o["largura"], o["altura"])`.
+### Anatomia
+
+| Parte | Exemplo | Como ler |
+|---|---|---|
+| dicionário (um objeto) | `{"nome": "azul", "cor": (0, 80, 255), "x": 40, "y": 40}` | pares `"chave": valor`; a chave diz **o que é** o dado |
+| valor de uma chave | `objeto["cor"]` → `(0, 80, 255)` | chave **entre colchetes**, com aspas |
+| lista | `objetos = [ {...}, {...}, {...} ]` | itens separados por vírgula |
+| um item da lista | `objetos[0]` (o 1º; a contagem começa em 0) | devolve **um dicionário** |
+| um valor dentro de um item | `objetos[0]["cor"]` | primeiro o item, depois a chave |
+| quantidade de itens | `len(objetos)` | `3` |
+| percorrer todos | `for objeto in objetos:` | uma volta por item; `objeto` é **um** dicionário por vez |
+
+```python
+# Sem pygame: veja como a lista e o for funcionam (rode para entender)
+objetos = [
+    {"nome": "verde", "x": 40},
+    {"nome": "azul", "x": 240},
+]
+print(objetos[0])             # {'nome': 'verde', 'x': 40}   -> um dicionário
+print(objetos[1]["nome"])     # azul                          -> um valor
+print(len(objetos))           # 2
+for objeto in objetos:        # 2 voltas
+    print(objeto["nome"], objeto["x"])
+```
+
+### Onde cada coisa fica no programa
+
+| O que | Onde |
+|---|---|
+| criar a lista (ou chamar a função que a devolve) | **antes** do `while`, **uma vez só** |
+| `for objeto in lista:` que **desenha** | **dentro** do `while`, **depois** do `fill` e antes do `update` |
+| `for objeto in lista:` que **testa o clique** | dentro do `if event.type == pygame.MOUSEBUTTONDOWN` |
+
+### Dicas
+
+- O código dentro do `for` é escrito **uma vez** e vale para todos. Para um objeto a mais, é só uma linha na lista; o resto não muda.
+- A mesma lista serve para desenhar, escrever o número e saber em qual clicou.
+- Retângulo a partir do dicionário: `(o["x"], o["y"], lado, lado)`, **quatro números soltos** (não `(o["coordenada"], lado, lado)`); ou `pygame.Rect(o["x"], o["y"], o["largura"], o["altura"])`.
+- Número vira texto com `str(...)`. Sortear sem repetir: `random.sample(lista, 3)`. Somar um campo: `sum(o["valor"] for o in lista)`.
+- Erros típicos: `lista["x"]` em vez de `objeto["x"]` (faltou o `for`); chave com nome diferente (`KeyError`); lista criada **dentro** do `while` (os objetos mudam a cada quadro).
 
 ```python
 # ===== Lista de dicionários: desenha todos e reage ao clique em cada um =====
